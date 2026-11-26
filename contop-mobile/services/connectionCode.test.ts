@@ -1,0 +1,8 @@
+import { redeemConnectionCode } from './connectionCode';
+import * as SecureStore from 'expo-secure-store';
+import { CONTOP_PAIRING_TOKEN } from '../constants';
+const payload={token:'12345678-1234-1234-1234-123456789abc',server_host:'192.168.1.2',server_port:8765,dtls_fingerprint:'AB:CD',expires_at:'2099-01-01T00:00:00Z',connection_type:'permanent',signaling_url:'wss://relay.example/ws/signaling',stun_config:{ice_servers:[]}};
+beforeEach(()=>{jest.clearAllMocks();(SecureStore.getItemAsync as jest.Mock).mockImplementation(async(key:string)=>key===CONTOP_PAIRING_TOKEN ? JSON.stringify({signaling_url:'wss://relay.example/ws/signaling'}) : null);global.fetch=jest.fn(async()=>({ok:true,status:200,json:async()=>({...payload,openai_api_key:'must-not-import'})})) as any;});
+test('uses HTTPS service with one code and excludes model keys',async()=>{const result=await redeemConnectionCode('12345678');expect(global.fetch).toHaveBeenCalledWith('https://relay.example/pairing/code/redeem',expect.objectContaining({body:'{"code":"12345678"}'}));expect(result).toEqual(payload);});
+test('rejects malformed and expired codes without storing credentials',async()=>{await expect(redeemConnectionCode('12')).rejects.toThrow('8 位');(global.fetch as jest.Mock).mockResolvedValue({ok:false,status:410});await expect(redeemConnectionCode('12345678')).rejects.toThrow('过期');expect(SecureStore.setItemAsync).not.toHaveBeenCalled();});
+test('rejects a service redirect to an unrelated signaling host',async()=>{(global.fetch as jest.Mock).mockResolvedValue({ok:true,status:200,json:async()=>({...payload,signaling_url:'wss://other.example/ws/signaling'})});await expect(redeemConnectionCode('12345678')).rejects.toThrow('不匹配');});

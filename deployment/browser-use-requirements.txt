@@ -1,0 +1,2 @@
+# Separate venv: Browser Use pins MCP 2 while the Dodo host uses MCP 1.
+browser-use==0.13.11

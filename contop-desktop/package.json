@@ -1,0 +1,30 @@
+{
+  "name": "contop-desktop",
+  "private": true,
+  "version": "0.1.0-alpha.4",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:mac": "bash ../scripts/dev-mac.sh",
+    "build:mac": "bash ../scripts/dev-mac.sh --build",
+    "doctor:mac": "bash ../scripts/mac-doctor.sh",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-notification": "^2.3.3",
+    "@tauri-apps/plugin-opener": "^2",
+    "@tauri-apps/plugin-shell": "^2.3.5",
+    "@tauri-apps/plugin-updater": "^2.10.0",
+    "dompurify": "^3.4.17",
+    "marked": "^18.2.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "jsdom": "^31.0.0",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.3"
+  }
+}

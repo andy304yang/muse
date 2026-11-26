@@ -1,0 +1,17 @@
+[Unit]
+Description=Dodo visible cloud browser
+Requires=jerry-cloud-desktop.service
+After=jerry-cloud-desktop.service
+PartOf=jerry-cloud-desktop.service
+[Service]
+User=jerry-cloud
+Group=jerry-cloud
+Environment=HOME=/home/jerry-cloud
+Environment=DISPLAY=:2
+Environment=XAUTHORITY=/home/jerry-cloud/.Xauthority
+ExecStartPre=/bin/sh -c 'for n in 1 2 3 4 5 6 7 8 9 10; do xdpyinfo >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/bin/google-chrome-stable --user-data-dir=/home/jerry-cloud/.config/jerry-chrome --remote-debugging-address=127.0.0.1 --remote-debugging-port=9223 --no-first-run --no-default-browser-check --disable-dev-shm-usage --force-device-scale-factor=1.75 --start-maximized --restore-last-session https://m.baidu.com
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

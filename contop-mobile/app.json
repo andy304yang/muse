@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "jerry助手",
+    "slug": "sprix-private-computer",
+    "version": "0.1.0-alpha.3",
+    "scheme": "sprix-private-computer",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.sprix.privatecomputer",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "jerry助手需要扫描电脑上的二维码以配对。",
+        "NSMicrophoneUsageDescription": "jerry助手使用麦克风接收你的语音指令。",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSCalendarsUsageDescription": "Jerry 在你确认后创建日程，并读取列表及已创建日程以防重复。",
+        "NSCalendarsFullAccessUsageDescription": "Jerry 在你确认后创建日程，并读取列表及已创建日程以防重复。",
+        "NSRemindersUsageDescription": "Jerry 将你选择的日报待办保存到提醒事项，设置提醒时间并核对结果。",
+        "NSRemindersFullAccessUsageDescription": "Jerry 将你选择的日报待办保存到提醒事项，设置提醒时间并核对结果。"
+      }
+    },
+    "android": {
+      "package": "com.sprix.privatecomputer",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon-foreground.png",
+        "backgroundColor": "#000000"
+      },
+      "softwareKeyboardLayoutMode": "adjustNothing",
+      "permissions": [
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "splash": {
+      "image": "./assets/images/splash-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "updates": {
+      "enabled": false
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "plugins": [
+      "expo-updates",
+      "expo-font",
+      "expo-audio",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "jerry助手使用位置显示本次连接的来源。",
+          "locationAlwaysPermission": "jerry助手 使用位置显示连接来源。",
+          "locationAlwaysAndWhenInUsePermission": "jerry助手 使用位置显示连接来源。"
+        }
+      ],
+      "./plugins/withDataPersistence",
+      "./plugins/withSplashIconPadding",
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Jerry 在你确认后创建日程，并读取列表及已创建日程以防重复。",
+          "remindersPermission": "Jerry 将你选择的日报待办保存到提醒事项，设置提醒时间并核对结果。"
+        }
+      ]
+    ]
+  }
+}

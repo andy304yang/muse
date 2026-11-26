@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="stylesheet" href="/src/chat.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jerry助手 · 你的电脑搭档</title>
+  <script type="module" src="/src/main.ts" defer></script>
+</head>
+
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div id="sidebar-brand">
+        <svg class="brand-icon" viewBox="0 0 512 512" fill="none">
+          <rect x="106" y="106" width="150" height="300" rx="14" stroke="currentColor" stroke-width="36" fill="#f5f6f8" />
+          <rect x="166" y="256" width="240" height="150" rx="12" stroke="currentColor" stroke-width="36" fill="#f5f6f8" />
+          <polyline points="226,298 270,331 226,364" stroke="currentColor" stroke-width="28" stroke-linecap="round"
+            stroke-linejoin="round" fill="none" />
+          <line x1="288" y1="364" x2="356" y2="364" stroke="currentColor" stroke-width="28" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">jerry助手</span>
+      </div>
+      <div id="sidebar-nav">
+        <button class="nav-item active" data-page="cloud"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11-3 5.5 5.5 0 0 0 0 11Z"/></svg><span>云电脑聊天</span></button>
+        <button class="nav-item" data-page="chat">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11a8 8 0 0 1-8 8H5l-3 3V5a3 3 0 0 1 3-3h8a8 8 0 0 1 8 9Z" /></svg>
+          <span>本地电脑聊天</span>
+        </button>
+        <button class="nav-item" data-page="inbox"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 13h5l2 3h4l2-3h5"/></svg><span>消息中心</span><span id="inbox-badge" class="schedule-badge" hidden></span></button>
+        <button class="nav-item" data-page="schedules"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>定时任务</span><span id="schedule-badge" class="schedule-badge" hidden></span></button>
+        <button class="nav-item" data-page="workflows"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v9h9M9 6h9v9"/></svg><span>本地工作流</span></button>
+        <button class="nav-item" data-page="connections">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10 13 4-4M8 16l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m4 8a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2" transform="translate(2 0) scale(.85)"/></svg>
+          <span>连接</span>
+        </button>
+
+        <button class="nav-item" data-page="skills">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Skill 商店</span>
+        </button>
+        <button class="nav-item" data-page="devices">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          <span>设备</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>设置</span>
+        </button>
+      </div>
+      <div id="sidebar-footer">
+        <div id="sidebar-status">
+          <span id="sidebar-status-dot"></span>
+          <span id="sidebar-status-text">服务已停止</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="content">
+      <section id="page-cloud" class="page active">
+        <div class="cloud-workspace" id="cloud-workspace">
+          <section class="cloud-conversation" aria-label="云电脑聊天">
+            <header class="cloud-conversation-header"><h1>云电脑聊天</h1><div id="cloud-chat-activity" class="cloud-activity" data-state="idle"><span class="chat-activity-dot" aria-hidden="true"></span><strong id="cloud-chat-status" role="status">正在连接…</strong><p id="cloud-chat-status-detail" class="sr-only">任务状态会显示在这里</p></div></header>
+            <div class="local-chat-body">
+              <div class="chat-session-picker">
+                <label for="cloud-chat-session" class="sr-only">选择会话</label>
+                <select id="cloud-chat-session" aria-label="选择会话"><option value="">原有对话</option></select>
+                <button id="cloud-chat-new-session" type="button" class="btn-sm">＋ 新会话</button>
+              </div>
+              <div id="cloud-chat-events" role="log" aria-label="云电脑对话与操作记录"></div>
+              <div id="cloud-chat-confirmations" aria-live="polite"></div>
+              <button id="cloud-chat-resume" hidden>归还控制权</button>
+              <p id="cloud-chat-error" role="alert"></p>
+              <div class="chat-model-picker"><label for="cloud-chat-model">任务模型</label><select id="cloud-chat-model" aria-label="任务模型"><option value="deepseek">DeepSeek Flash</option><option value="openai">GPT（API）</option><option value="codex">Codex 订阅（免 API Key）</option></select></div>
+              <form id="cloud-chat-form">
+                <label title="持续执行最长 4 小时，可随时停止"><input id="cloud-chat-go" type="checkbox"> Go 持续执行</label>
+                <label for="cloud-chat-input" class="sr-only">输入任务指令</label>
+                <textarea id="cloud-chat-input" rows="2" maxlength="8000" placeholder="告诉 jerry助手，你想做什么…"></textarea>
+                <div class="local-chat-actions"><span>云电脑执行 · ⌘ Enter 发送</span><div class="cloud-composer-buttons"><button id="cloud-chat-stop" type="button" disabled hidden aria-label="停止本次任务">停止任务</button><button id="cloud-chat-send" type="submit" disabled aria-label="发送任务"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div>
+              </form>
+            </div>
+          </section>
+          <div id="cloud-divider" role="separator" tabindex="0" aria-label="调整聊天和云电脑宽度" aria-orientation="vertical" aria-controls="cloud-viewer-panel" aria-valuenow="32"></div>
+          <aside id="cloud-viewer-panel" class="cloud-viewer-panel" aria-label="云电脑实时桌面">
+            <header class="cloud-computer-header"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>你的云电脑</span><div class="cloud-computer-actions"><button type="button" id="demonstration-open">教电脑一遍</button><button type="button" id="cloud-fullscreen" class="btn-sm" aria-pressed="false" title="全屏查看云电脑"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>全屏</span></button></div></header>
+
+            <div class="cloud-desktop-stage">
+              <div class="cloud-screen-wrap"><iframe id="cloud-viewer" title="jerry助手 云电脑实时画面" sandbox="allow-scripts allow-same-origin allow-pointer-lock" referrerpolicy="no-referrer"></iframe><div id="cloud-viewer-message" class="cloud-viewer-message" role="status"><span id="cloud-viewer-status">正在连接云电脑…</span><button id="cloud-viewer-reconnect" type="button" hidden>重新连接</button></div></div>
+              <div class="cloud-control-pill" role="group" aria-label="云电脑控制权"><span id="cloud-owner-dot" class="cloud-owner-dot" aria-hidden="true"></span><span id="cloud-assignment-title" role="status">正在确认控制权…</span><button id="cloud-takeover" type="button" disabled>获取控制权</button></div>
+              <p id="cloud-assignment-detail" class="cloud-control-note" role="status" hidden></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section id="page-chat" class="page">
+        <div class="page-header chat-header"><h1>本地电脑聊天</h1><span class="chat-environment local">当前：这台 Mac</span><button id="local-cloud" class="chat-switch" type="button">切换到云端聊天</button><button id="chat-services" type="button">管理连接</button></div>
+        <div class="local-chat-body">
+          <div id="chat-events" role="log" aria-label="本地电脑对话与操作记录"></div>
+          <div id="chat-activity" class="local-chat-toolbar" data-state="idle"><span class="chat-activity-dot" aria-hidden="true"></span><div><strong id="chat-status" role="status">正在连接本机服务…</strong><p id="chat-status-detail">任务状态会显示在这里</p></div></div>
+          <div id="chat-confirmations" aria-live="polite"></div>
+          <button id="chat-resume" hidden>归还控制权</button>
+          <p id="chat-error" role="alert"></p>
+          <div class="chat-model-picker"><label for="chat-model">任务模型</label><select id="chat-model" aria-label="任务模型"><option value="deepseek">DeepSeek Flash</option><option value="openai">GPT（API）</option><option value="codex">Codex 订阅（免 API Key）</option></select></div>
+              <form id="chat-form">
+            <label for="chat-input" class="sr-only">输入任务指令</label>
+            <textarea id="chat-input" rows="2" maxlength="8000" placeholder="你想在这台 Mac 上做什么…"></textarea>
+            <div class="local-chat-actions"><span>本地电脑聊天 · 在这台 Mac 上执行 · ⌘ Enter 发送</span><div><button id="chat-stop" type="button" disabled hidden>停止任务</button><button id="chat-send" type="submit" disabled>发送 ↑</button></div></div>
+          </form>
+        </div>
+      </section>
+      <section id="page-inbox" class="page">
+        <div class="page-header inbox-header"><div><h1>消息中心</h1><p id="inbox-count">任务结果与异常提醒，都在这里</p></div><div class="inbox-actions"><button id="inbox-refresh">刷新</button><button id="inbox-read-all" disabled>全部已读</button></div></div>
+        <div class="page-body inbox-body"><div class="inbox-filters" aria-label="消息筛选"><button data-inbox-filter="all" aria-pressed="true">全部</button><button data-inbox-filter="unread" aria-pressed="false">未读</button><button data-inbox-filter="attention" aria-pressed="false">异常与待处理</button></div><p id="inbox-error" class="inbox-error" role="status"></p><div id="inbox-list"></div><button id="inbox-more" hidden>加载更早的消息</button></div>
+        <dialog id="inbox-detail" aria-labelledby="inbox-detail-title">
+          <header class="inbox-detail-header"><button id="inbox-close" autofocus aria-label="返回消息中心">← 返回</button><div class="inbox-reader-heading"><h2 id="inbox-detail-title">任务结果</h2><p id="inbox-detail-meta" class="inbox-meta"></p></div><button id="inbox-go-task">查看原任务</button></header>
+          <div id="inbox-reader-scroll"><main class="inbox-reader-content"><details id="inbox-original"><summary>查看任务描述</summary><p id="inbox-original-text"></p></details><article id="inbox-detail-body" aria-label="报告正文"></article><footer class="inbox-detail-footer"><p>结果由模型生成，请核对来源。</p><p id="inbox-detail-error" role="status"></p></footer></main></div>
+        </dialog>
+      </section>
+      <section id="page-schedules" class="page">
+        <div class="page-header schedule-header"><div><h1>定时任务</h1><p id="schedule-connection">正在连接云电脑…</p></div><div class="schedule-actions"><button id="schedule-refresh" type="button">刷新</button><button id="schedule-mail-template" type="button">QQ 邮件汇报模板</button><button id="schedule-new" type="button">＋ 新建任务</button></div></div>
+        <div class="page-body"><p class="schedule-help">到点后在云电脑执行，被占用时排队。暂停只影响后续执行；需要中止当前任务时，请在运行记录点击停止。汇报由模型生成，请核对来源。</p><p id="schedule-error" class="schedule-error" role="alert"></p><div id="schedule-control" class="schedule-control" role="status"></div><div id="schedule-list"></div><h2>汇报与运行记录</h2><div id="schedule-history" aria-live="polite"></div></div>
+        <dialog id="schedule-editor" class="schedule-dialog" aria-labelledby="schedule-editor-title"><form id="schedule-form"><h2 id="schedule-editor-title">新建定时任务</h2>
+          <label>任务名称<input id="schedule-name" required maxlength="100" placeholder="例如：QQ 邮件每日汇报" /></label>
+          <label>执行内容<textarea id="schedule-prompt" required maxlength="6000" placeholder="说明要做什么、读取范围和汇报要求"></textarea></label>
+          <label>执行频率<select id="schedule-kind"><option value="daily">每天</option><option value="weekly">每周</option><option value="interval">固定间隔</option><option value="once">指定时间执行一次</option></select></label>
+          <label id="schedule-weekday-field" hidden>星期<select id="schedule-weekday"><option value="0">星期一</option><option value="1">星期二</option><option value="2">星期三</option><option value="3">星期四</option><option value="4">星期五</option><option value="5">星期六</option><option value="6">星期日</option></select></label>
+          <label id="schedule-clock-field">执行时间（北京时间）<input id="schedule-at" type="time" value="09:00" /></label>
+          <label id="schedule-interval-field" hidden>间隔分钟数<input id="schedule-interval" type="number" min="1" max="525600" value="60" /></label>
+          <label id="schedule-once-field" hidden>执行日期和时间（北京时间）<input id="schedule-once" type="datetime-local" /></label>
+          <label class="schedule-check"><input id="schedule-enabled" type="checkbox" />保存后启用；不勾选则先保存为暂停状态</label>
+          <p class="schedule-help">邮件汇报会把读取的内容交给已配置模型处理。请先确认云端邮箱登录和读取范围；到达登录或验证页面会等待人工处理。</p><p id="schedule-form-error" class="schedule-error" role="alert"></p>
+          <div class="schedule-actions"><button id="schedule-close" type="button">取消</button><button id="schedule-save" type="submit">保存任务</button></div>
+        </form></dialog>
+        <dialog id="schedule-result" class="schedule-dialog" aria-labelledby="schedule-result-title"><div class="schedule-result-header"><div><p class="schedule-result-label">任务汇报</p><h2 id="schedule-result-title"></h2><p id="schedule-result-status" class="schedule-help"></p></div><button id="schedule-result-close" type="button" aria-label="关闭汇报">关闭</button></div><div id="schedule-result-body"></div></dialog>
+        <dialog id="schedule-delete" class="schedule-dialog" aria-labelledby="schedule-delete-title"><h2 id="schedule-delete-title">删除定时设置</h2><p id="schedule-delete-name"></p><p class="schedule-help">停止后续触发并取消排队项，已经生成的汇报仍会保留。</p><div class="schedule-actions"><button id="schedule-delete-cancel" type="button">取消</button><button id="schedule-delete-confirm" type="button">删除定时设置</button></div></dialog>
+      </section>
+      <section id="page-workflows" class="page">
+        <div class="page-header"><h1>本地工作流</h1><button id="work-skill-create" type="button">＋ 创建工作流</button></div>
+        <div class="page-body">
+          <p class="work-notice">在这台 Mac 上运行工作流，结果可在手机查看。</p>
+          <button id="demonstration-library" type="button">云电脑录制工作流</button><section id="feishu-task-workflow"></section>
+          <p id="work-skill-message" role="alert"></p><div id="work-skill-store"></div>
+          <dialog id="work-skill-editor" aria-labelledby="work-skill-editor-title"><form id="work-skill-form"><h2 id="work-skill-editor-title">创建 / 编辑工作流</h2>
+          <label>名称<input name="name" required maxlength="100" placeholder="例如：每日工作对账" /></label>
+          <label>执行要求<textarea name="instructions" required maxlength="6000" placeholder="说明统计范围、对比规则和日报格式"></textarea></label>
+          <fieldset><legend>所需连接</legend><label class="work-check"><input name="feishu" type="checkbox" />飞书（当天群消息）</label><label class="work-check"><input name="codex" type="checkbox" />本地 Codex（当天聊天记录）</label></fieldset>
+          <div class="work-schedule-fields"><label class="work-check"><input name="enabled" type="checkbox" />自动运行</label><label>频率<select name="frequency"><option value="daily">每天</option><option value="weekly">每周</option></select></label><label>每周运行日<select name="weekday"><option value="0">周一</option><option value="1">周二</option><option value="2">周三</option><option value="3">周四</option><option value="4">周五</option><option value="5">周六</option><option value="6">周日</option></select></label><label>资料范围<select name="period"><option value="today">当天</option><option value="previous_week">上一完整周（周一至周日）</option></select></label><label>北京时间<input name="at" type="time" value="18:00" required /></label></div>
+          <p class="work-notice">运行时将所选资料交给设置中选择的模型汇总（支持 Codex CLI 订阅），结果保存到你的 Jerry 云端并在手机显示。含本地 Codex 的工作流 需要这台电脑在线；不在电脑旁也可以用手机查看已生成的报告。</p>
+          <p id="work-skill-form-error" role="alert"></p><div class="work-skill-actions"><button id="work-skill-cancel" type="button">取消</button><button type="submit">保存工作流</button></div>
+          </form></dialog>
+          <h2>工作数据连接</h2><p class="work-notice">授权连接后，工作流才能读取对应资料。日报连接只读取资料；选中飞书消息并发送处理要求后，才会启动独立 Codex 任务。</p><p id="work-connection-message" role="alert"></p><div id="work-connections" class="work-sources"></div>
+        </div>
+      </section>
+      <section id="page-connections" class="page">
+        <div class="page-header connections-header"><div><h1>连接你的服务</h1><p class="page-subtitle">查看每个服务在本地和云电脑上的登录状态，两端可以同时登录。</p></div><button id="custom-create" type="button" aria-haspopup="dialog" aria-controls="custom-connection-editor"><span aria-hidden="true">＋</span> 新建连接</button></div>
+        <div class="page-body">
+
+          <dialog id="custom-connection-editor" class="custom-connection-editor" aria-labelledby="custom-editor-title" aria-describedby="custom-editor-description">
+            <form id="custom-connection-form" autocomplete="off">
+              <div class="custom-editor-header"><div><h2 id="custom-editor-title">新建连接</h2><p id="custom-editor-description">添加你常用的软件，让 jerry助手 知道去哪里帮你做事。</p></div><button id="custom-close" type="button" aria-label="关闭新建连接弹窗">×</button></div>
+              <div class="custom-editor-body">
+              <div class="custom-connection-fields">
+                <label class="custom-wide">保存到哪台电脑<select id="custom-environment"><option value="local">本地电脑</option><option value="cloud">云电脑</option></select><span>仅决定这个新连接保存的位置，不影响其他电脑的登录。</span></label>
+                <label>软件名称<input id="custom-name" autofocus required minlength="2" maxlength="40" placeholder="例如：我的工作台" /></label>
+                <label>别名（选填）<input id="custom-aliases" maxlength="246" placeholder="多个别名用逗号分隔" /></label>
+                <label class="custom-wide">网站地址<input id="custom-url" type="url" required maxlength="500" placeholder="https://example.com/login" /><span>仅公开 HTTPS 网站；不要粘贴含 Token、账号密码或查询参数的链接。</span></label>
+                <label class="custom-wide">登录方式<select id="custom-login-mode"><option value="manual">手动 / 扫码登录（不保存密码）</option><option value="password">账号密码（保存在 Mac 钥匙串）</option></select></label>
+              </div>
+              <fieldset id="custom-credentials" hidden disabled>
+                <legend>仅保存到这台 Mac，不写入 Skill</legend>
+                <div class="custom-connection-fields">
+                  <label>账号<input id="custom-username" maxlength="320" autocomplete="off" /></label>
+                  <label>密码<input id="custom-password" type="password" maxlength="2048" autocomplete="new-password" /></label>
+                </div>
+                <p>仅保存到 Mac 钥匙串，不会提交登录。日常 Chrome 模式不自动填入这些凭据，请使用 Chrome 自带的自动填充或手动登录；验证码、二次认证由你完成。</p>
+              </fieldset>
+              <p id="custom-editor-status" role="status" aria-live="polite"></p>
+              </div>
+              <div class="custom-editor-footer"><p>保存后自动生成专属 Skill</p><div><button id="custom-cancel" type="button">取消</button><button id="custom-save" type="submit">创建连接</button></div></div>
+            </form>
+          </dialog>
+          <p id="custom-form-status" role="status"></p>
+          <div id="custom-connections" aria-live="polite"></div>
+          <div id="connection-services" aria-live="polite"></div>
+          <dialog id="custom-fill-confirm"><h2 id="custom-fill-title">填入网站账号密码</h2><p id="custom-fill-target"></p><p id="custom-fill-description">凭据会交给此网站的登录表单；jerry助手 不会点击登录。请确认域名正确，并已停止 Agent 和手机接管。</p><div class="connection-actions"><button id="custom-fill-yes">确认填入</button><button id="custom-fill-no">取消</button></div></dialog>
+          <p id="connection-error" role="alert"></p>
+          <div class="connection-mirror">
+            <h2>iPhone 镜像 <span class="connection-note">仅本地</span></h2>
+            <p>可以打开镜像辅助查看手机；Apple 不支持在镜像中使用相机。扫码请拿起实体手机完成。</p>
+            <div class="connection-actions">
+              <button id="connection-mirror-open">调用镜像辅助 Skill</button>
+              <button id="connection-mirror-clean-photos">帮你清理相册</button>
+            </div>
+            <p class="connection-note">通过 iPhone 镜像整理照片，先查看清理建议，确认后再删除。</p>
+          </div>
+        </div>
+      </section>
+      <!-- HOME PAGE -->
+      <!-- SETUP PAGE -->
+      <div id="page-setup" class="page">
+        <div class="page-header">
+          <button id="guide-back-settings" class="btn-sm" type="button">← 返回设置</button>
+          <h1>使用指南</h1>
+          <p class="page-subtitle">连接手机和电脑，开始使用 jerry助手</p>
+        </div>
+        <div class="page-body">
+          <!-- Getting Started -->
+          <div class="setup-section">
+            <h2 class="setup-section-title">快速开始</h2>
+            <div class="setup-cards">
+              <div class="setup-card" id="setup-step-server">
+                <div class="setup-card-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                    <line x1="6" y1="6" x2="6.01" y2="6" />
+                    <line x1="6" y1="18" x2="6.01" y2="18" />
+                  </svg>
+                </div>
+                <div class="setup-card-body">
+                  <h3>启动服务</h3>
+                  <p id="setup-step-1-text">前往设备页，点击“启动服务”。服务会运行在这台电脑上执行任务的 AI 智能体。</p>
+                </div>
+                <span class="setup-card-status" id="setup-server-status"></span>
+              </div>
+
+              <div class="setup-card">
+                <div class="setup-card-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" />
+                  </svg>
+                </div>
+                <div class="setup-card-body">
+                  <h3>运行 jerry助手 手机开发端</h3>
+                  <p>按项目 README 通过 React Native / Expo 运行手机端，再与这台 Mac 配对。
+                  </p>
+                </div>
+                <span class="setup-card-status coming-soon">开发版</span>
+              </div>
+
+              <div class="setup-card">
+                <div class="setup-card-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="M7 7h.01M7 12h.01M12 7h.01M12 12h.01M17 7h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01" />
+                  </svg>
+                </div>
+                <div class="setup-card-body">
+                  <h3>扫描二维码</h3>
+                  <p>在手机上打开 jerry助手，扫描电脑设备页的二维码完成配对。首次连接可让两台设备使用同一 Wi-Fi。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tailscale Setup -->
+          <div class="setup-section">
+            <div class="setup-section-header">
+              <h2 class="setup-section-title">Tailscale — 远程访问</h2>
+              <span class="setup-badge optional">可选</span>
+            </div>
+            <p class="setup-section-desc">Tailscale 可在设备间建立私有网络，用于不在同一 Wi-Fi 下的远程连接。</p>
+
+            <div class="setup-steps-visual">
+              <div class="setup-step-card">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h4>创建 Tailscale 账号</h4>
+                  <p>访问 <strong>tailscale.com</strong> 并按网站指引注册账号。可用登录方式及套餐以网站说明为准。</p>
+                  <button class="btn-link" id="tailscale-signup-link">打开 tailscale.com &rarr;</button>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h4>在这台电脑上安装</h4>
+                  <p>下载适合电脑系统的 Tailscale，安装后登录刚才创建的账号。</p>
+                  <button class="btn-link" id="tailscale-download-link">下载 Tailscale &rarr;</button>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h4>在手机上安装</h4>
+                  <p>从 App Store（iOS）或 Google Play（Android）安装 Tailscale。两台设备登录
+                    <strong>同一个账号</strong> ，加入同一个私有网络。
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <h4>检查连接</h4>
+                  <p>两台设备加入同一网络后，jerry助手 会检测 Tailscale 地址；设备页会显示“已启用”。请再确认手机能够连接电脑。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Docker Setup -->
+          <div class="setup-section">
+            <div class="setup-section-header">
+              <h2 class="setup-section-title">Docker — 沙箱执行</h2>
+              <span class="setup-badge optional">可选</span>
+            </div>
+            <p class="setup-section-desc">Docker 可为部分命令提供隔离容器。沙箱不是所有操作的安全保证，执行前仍需检查命令和权限。
+            </p>
+
+            <div class="setup-steps-visual">
+              <div class="setup-step-card">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h4>安装 Docker Desktop</h4>
+                  <p>下载适合电脑系统的 Docker Desktop，并按其指引安装容器运行环境。
+                  </p>
+                  <button class="btn-link" id="docker-download-link">下载 Docker Desktop &rarr;</button>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h4>启动与检测</h4>
+                  <p>使用沙箱前，请确认 Docker Desktop 已安装并能正常运行。是否进入沙箱以及资源、网络和文件权限，以实际执行提示为准。</p>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h4>未安装 Docker 时</h4>
+                  <p>未安装 Docker 不代表命令会被隔离。若提示在主机执行，请先确认命令及影响范围；不确定时取消操作。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CLI Subscription Setup -->
+          <div class="setup-section">
+            <div class="setup-section-header">
+              <h2 class="setup-section-title">CLI 订阅 — 使用已有套餐</h2>
+              <span class="setup-badge optional">可选</span>
+            </div>
+            <p class="setup-section-desc">jerry助手 支持通过提供商的 CLI 代理发送请求。请先安装并登录对应 CLI，再在设置中启动代理。订阅资格、可用模型和计费以提供商规则为准。</p>
+
+            <div class="setup-steps-visual">
+              <div class="setup-step-card">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h4>安装提供商的 CLI</h4>
+                  <p>按需安装对应提供商的 CLI：</p>
+                  <pre class="setup-code">npm install -g @anthropic-ai/claude-code  # Claude Max / Pro
+npm install -g @google/gemini-cli    # Gemini Advanced
+npm install -g @openai/codex              # ChatGPT Plus / Pro</pre>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h4>登录账号</h4>
+                  <p>按对应 CLI 的登录指引完成账号验证：</p>
+                  <pre class="setup-code">claude /login       # 打开浏览器登录
+gemini auth login   # 使用 Google 账号验证身份
+codex login         # 使用 ChatGPT 账号验证身份</pre>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <div class="setup-step-card">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h4>在设置中启用</h4>
+                  <p>前往设置，启动对应提供商的订阅代理，并检查连接状态。可按需开启“随服务自动启动代理”。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- SETTINGS PAGE -->
+      <div id="page-skills" class="page">
+        <div class="page-header">
+          <h1>Skill 商店</h1>
+        </div>
+        <div class="page-body">
+          <details class="card work-installed">
+            <summary class="card-title">电脑工具</summary>
+            <p class="card-hint">已安装到这台电脑的工具与扩展。
+            </p>
+            <div id="skill-restart-banner" class="skill-restart-banner">此处的技能变更需要重启服务才能生效，请重启后再使用。</div>
+            <div id="skills-list"></div>
+            <div id="skills-empty" class="empty-state" style="display:none;">
+              <p>尚未安装技能。可将技能放入 <code>$CONTOP_DATA_DIR/skills/</code></p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div id="page-devices" class="page">
+        <div class="page-header">
+          <h1>设备</h1>
+          <p class="page-subtitle">统一查看本地电脑、云电脑和已配对手机</p>
+        </div>
+        <div class="page-body device-dashboard">
+          <section><h2>我的电脑</h2><div id="device-hosts" class="device-host-grid"><p>正在读取设备状态…</p></div></section>
+          <!-- Server Status Card -->
+          <div class="card" id="server-card">
+            <div class="card-row">
+              <div class="server-status-group">
+                <span id="status-dot"></span>
+                <span id="status-text">已停止</span>
+                <span id="startup-timer" style="display:none"></span>
+              </div>
+              <div id="controls">
+                <button id="start-btn">启动服务</button>
+                <button id="stop-btn" disabled>停止服务</button>
+                <button id="restart-btn" disabled>重启</button>
+              </div>
+            </div>
+            <p id="startup-detail" style="display:none"></p>
+          </div>
+
+          <div class="card" id="mac-readiness-card">
+            <h3 class="card-title">Mac 权限检查</h3>
+            <p id="mac-readiness-status" role="status" aria-live="polite">权限与后端状态尚未检查。</p>
+            <details class="device-check-details"><summary>查看检查说明</summary>
+            <p id="mac-readiness-data" class="page-subtitle"></p>
+            <p>服务在线仅表示 HTTP 可达。请在「系统设置 → 隐私与安全性」中手动检查「屏幕录制」（或「屏幕与系统音频录制」）和「辅助功能」，按 macOS 列出的实际启动程序授权；终端、桌面应用和 Python 的权限归属可能不同。授权后重启对应进程。</p>
+            <p>本检查不会申请权限、截屏或操作电脑。手机连接后仍需人工确认能看到当前 Mac 会话，并验证暂停后手动接管，再恢复任务。</p>
+            <p class="page-subtitle">本地开发版 · 基于 Contop，保留上游许可证与署名。依赖准备：在仓库运行 bash scripts/mac-doctor.sh；完整安装步骤见 README。</p>
+            </details>
+            <button id="mac-readiness-refresh" class="btn-sm">重新检查（不申请权限）</button>
+
+          </div>
+
+          <!-- API Key Prompt -->
+          <div id="api-key-prompt" class="card card-warn" style="display:none">
+            <div class="card-icon-row">
+              <svg class="card-icon warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <p id="api-key-prompt-text">无需密钥即可启动、配对、看屏和人工操控；配置模型后才能执行 AI 任务。</p>
+            </div>
+            <div class="api-key-control">
+              <input id="prompt-key-input" type="password" placeholder="Gemini API 密钥（可选；其他模型请到设置中配置）" autocomplete="off" />
+              <button id="prompt-key-toggle" class="btn-sm" title="显示或隐藏密钥">显示</button>
+            </div>
+            <button id="prompt-key-save" class="btn-accent">保存密钥</button>
+          </div>
+
+          <!-- Connection Info -->
+          <div id="connection-info" class="card" style="display:none">
+            <h3 class="card-title">连接</h3>
+            <div class="info-row">
+              <span class="info-label">局域网</span>
+              <span id="info-lan-ip" class="info-value">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Tailscale</span>
+              <span id="info-tailscale" class="info-value">-</span>
+              <span id="info-tailscale-badge" class="info-badge" style="display:none">已启用</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">隧道</span>
+              <span id="info-tunnel" class="info-value">-</span>
+              <span id="info-tunnel-badge" class="info-badge" style="display:none">已启用</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">已连接设备</span>
+              <span id="info-clients" class="info-value">0</span>
+            </div>
+            <p id="connection-hint"></p>
+          </div>
+
+          <!-- QR Code -->
+          <div id="qr-area" class="card">
+            <h3 class="card-title">手机配对</h3>
+            <button id="pairing-code-create" class="btn-sm">生成 8 位连接码</button>
+            <div id="pairing-code-result" role="status" style="margin:12px 0;font-size:20px;white-space:pre-line"></div>
+            <p class="card-hint">连接码 5 分钟内有效，仅可用一次。手机选择“输入连接码”，不会撤销原配对。</p>
+            <div class="qr-content">
+              <p id="paired-status" style="display:none">设备已配对 <span id="token-expiry" class="info-badge"
+                  style="display:none"></span></p>
+              <img id="qr-image" alt="配对二维码" />
+              <p id="qr-placeholder">启动服务后生成配对二维码</p>
+              <p id="qr-notice" style="display:none"></p>
+            </div>
+            <button id="temp-qr-btn" class="btn-sm" style="display:none; margin-top:12px; width:100%">生成临时二维码</button>
+            <button id="cancel-temp-qr-btn" class="btn-sm" style="display:none; margin-top:8px; width:100%">返回长期配对二维码</button>
+            <button id="forget-connection-btn" class="btn-danger btn-sm"
+              style="display:none; margin-top:12px; width:100%">忘记连接</button>
+            <button id="manual-details-toggle" class="btn-sm"
+              style="display:none; margin-top:12px; width:100%; opacity:0.7">无法扫码？手动输入</button>
+            <div id="manual-details" style="display:none; margin-top:12px">
+              <div class="info-row">
+                <span class="info-label">Token</span>
+                <span id="manual-token" class="info-value" style="font-family:monospace; font-size:11px; word-break:break-all; user-select:all">-</span>
+                <button id="copy-token-btn" class="btn-sm" style="padding:2px 8px; font-size:11px">复制</button>
+              </div>
+              <div class="info-row">
+                <span class="info-label">主机地址</span>
+                <span id="manual-host" class="info-value" style="user-select:all">-</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">端口</span>
+                <span id="manual-port" class="info-value" style="user-select:all">-</span>
+              </div>
+              <p style="margin:8px 0 0; font-size:11px; color:#888">在手机端的“手动输入”页面填写这些信息。</p>
+            </div>
+          </div>
+
+          <section class="device-paired"><h2>已配对设备</h2>
+          <div id="devices-list"></div>
+          <div id="devices-empty" class="card" style="display: none;">
+            <p style="color: var(--text-secondary); text-align: center;">暂无已配对设备，可使用上方连接码或二维码配对。</p>
+          </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="page-settings" class="page">
+        <div class="page-header">
+          <h1>设置</h1>
+          <button id="settings-open-guide" class="btn-sm" type="button">使用指南 →</button>
+        </div>
+        <div class="page-body">
+          <div class="card">
+            <h3 class="card-title">Gemini</h3>
+            <p class="card-hint">用于 Gemini 3.1 Pro、Flash 等 Google 模型。</p>
+            <div class="api-key-control" id="api-key-row-gemini">
+              <input id="gemini-key-input" type="password" placeholder="输入 Gemini API 密钥" autocomplete="off" />
+              <button id="toggle-key-visibility" class="btn-sm" title="显示或隐藏密钥">显示</button>
+            </div>
+            <div class="sub-proxy-row" id="sub-proxy-gemini">
+              <span class="proxy-dot stopped" id="proxy-dot-gemini" title="已停止"></span>
+              <span class="proxy-label">Gemini Advanced 代理</span>
+              <label class="port-label">端口</label>
+              <input id="sub-port-gemini" type="number" value="3457" min="1024" max="65535" class="port-input" />
+              <button class="btn-sm" id="sub-start-gemini">启动</button>
+              <button class="btn-sm btn-danger" id="sub-stop-gemini" disabled>停止</button>
+              <button class="btn-sm" id="sub-test-gemini">测试</button>
+              <span class="sub-status" id="sub-status-gemini"></span>
+            </div>
+          </div>
+
+          <div class="card model-settings-card">
+            <div class="model-settings-heading">
+              <h3>模型与连接</h3>
+              <div class="model-settings-choice">
+                <label for="agent-provider-input">默认模型</label>
+                <select id="agent-provider-input"><option value="deepseek">DeepSeek Flash</option><option value="openai">GPT（API）</option><option value="codex">Codex 订阅</option><option value="workbuddy">WorkBuddy 订阅</option></select><button type="button" class="btn-sm" id="refresh-task-models">刷新</button><span id="task-model-refresh-status" class="sub-status" role="status"></span>
+              </div>
+            </div>
+
+            <details class="model-settings-section">
+              <summary><span>GPT API</span><span class="model-settings-caption">密钥、地址与型号</span></summary>
+              <div class="model-settings-fields">
+                <div class="model-settings-field model-settings-wide">
+                  <label for="openai-key-input">API 密钥</label>
+                  <div class="api-key-control" id="api-key-row-openai">
+                    <input id="openai-key-input" type="password" placeholder="输入 GPT API 密钥" autocomplete="off" />
+                    <button id="toggle-openai-visibility" class="btn-sm" title="显示或隐藏密钥">显示</button>
+                  </div>
+                </div>
+                <div class="model-settings-field">
+                  <label for="openai-base-input">API 地址</label>
+                  <input id="openai-base-input" type="url" placeholder="https://api.openai.com/v1" autocomplete="off" />
+                </div>
+                <div class="model-settings-field">
+                  <label for="openai-model-input">模型名称</label>
+                  <input id="openai-model-input" type="text" placeholder="gpt-6.1-terra" />
+                </div>
+                <p class="model-settings-note model-settings-wide">支持 Responses API。任务内容与截图会发送到所填服务地址。</p>
+              </div>
+            </details>
+
+            <details class="model-settings-section" id="sub-proxy-openai">
+              <summary><span>Codex 订阅</span><span class="model-settings-caption"><span class="proxy-dot stopped" id="proxy-dot-openai" title="已停止"></span>连接管理</span></summary>
+              <div class="model-settings-subscription">
+                <div class="model-settings-proxy-controls">
+                  <label for="codex-model-input">CLI 模型</label>
+                  <select id="codex-model-input" aria-label="CLI 模型">
+                    <option value="gpt-6.1-terra">GPT-6.1 Terra</option>
+                    <option value="gpt-6.1-sol">GPT-6.1 Sol</option>
+                    <option value="gpt-6-astra">GPT-6 Astra</option>
+                    <option value="gpt-6-sol">GPT-6 Sol</option>
+                    <option value="gpt-6-luna">GPT-6 Luna</option>
+                    <option value="gpt-5.6-sol">GPT-5.6 Sol</option>
+                    <option value="gpt-5.6-terra">GPT-5.6 Terra</option>
+                    <option value="gpt-5.6-luna">GPT-5.6 Luna</option>
+                  </select>
+                </div>
+                <p class="model-settings-note">保存后用于新的本地 CLI 任务；云端任务需另点同步。型号可用性以当前 Codex 账号为准。</p>
+                <div class="model-settings-proxy-controls">
+                  <label for="sub-port-openai">端口</label>
+                  <input id="sub-port-openai" type="number" value="3458" min="1024" max="65535" class="port-input" />
+                  <button class="btn-sm" id="sub-start-openai">启动</button>
+                  <button class="btn-sm btn-danger" id="sub-stop-openai" disabled>停止</button>
+                  <button class="btn-sm" id="sub-test-openai">测试连接</button>
+                </div>
+                <span class="sub-status" id="sub-status-openai" role="status"></span>
+                <p class="model-settings-note">无需 API 密钥。云端任务使用本机订阅时，Mac 须保持在线。</p>
+              </div>
+            </details>
+
+            <div class="model-settings-footer">
+              <p class="model-settings-note">修改后需保存。云端配置独立，API 同步包含密钥。</p>
+              <button id="sync-cloud-model-btn" type="button" class="btn-sm" title="将已保存的模型配置同步到云电脑">同步已保存配置到云端</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Anthropic</h3>
+            <p class="card-hint">用于 Claude Sonnet 4.6、Opus 4.6 等 Anthropic 模型。</p>
+            <div class="api-key-control" id="api-key-row-anthropic">
+              <input id="anthropic-key-input" type="password" placeholder="输入 Anthropic API 密钥"
+                autocomplete="off" />
+              <button id="toggle-anthropic-visibility" class="btn-sm" title="显示或隐藏密钥">显示</button>
+            </div>
+            <div class="sub-proxy-row" id="sub-proxy-anthropic">
+              <span class="proxy-dot stopped" id="proxy-dot-anthropic" title="已停止"></span>
+              <span class="proxy-label">Claude Max 代理</span>
+              <label class="port-label">端口</label>
+              <input id="sub-port-anthropic" type="number" value="3456" min="1024" max="65535" class="port-input" />
+              <button class="btn-sm" id="sub-start-anthropic">启动</button>
+              <button class="btn-sm btn-danger" id="sub-stop-anthropic" disabled>停止</button>
+              <button class="btn-sm" id="sub-test-anthropic">测试</button>
+              <span class="sub-status" id="sub-status-anthropic"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="away-mode-row">
+              <label for="proxy-autostart-toggle">随服务自动启动代理</label>
+              <button id="proxy-autostart-toggle" class="toggle-btn" data-on="true">开启</button>
+            </div>
+            <p class="card-hint">开启后，订阅代理会随服务自动启动；关闭后，可使用上方的“启动”按钮手动启动。</p>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">OpenRouter API 密钥</h3>
+            <p class="card-hint">选填。使用 UI-TARS 1.5 7B 识别屏幕元素时需要 OpenRouter 密钥；可前往 openrouter.ai 获取，费用以提供商说明为准。</p>
+            <div class="api-key-control">
+              <input id="openrouter-key-input" type="password" placeholder="输入 OpenRouter API 密钥"
+                autocomplete="off" />
+              <button id="toggle-openrouter-visibility" class="btn-sm" title="显示或隐藏密钥">显示</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">DeepSeek API 密钥</h3>
+            <p class="card-hint">直连 api.deepseek.com，支持 DeepSeek Flash 对话与执行。当前使用非思考模式；语音转文字需单独配置。保存后在手机重新扫码同步密钥，并选择 DeepSeek Flash。配对二维码含凭据，请勿分享。</p>
+            <div class="api-key-control">
+              <input id="deepseek-key-input" type="password" placeholder="DeepSeek API 密钥" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">禁止访问的路径</h3>
+            <p class="card-hint">限制 AI 助手访问或修改的路径。</p>
+            <ul id="restricted-paths-list"></ul>
+            <div class="add-control">
+              <input id="new-path-input" type="text" placeholder="/path/to/restrict" />
+              <button id="add-path-btn" class="btn-sm">添加</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">禁止执行的命令</h3>
+            <p class="card-hint">不允许 AI 助手执行的命令。</p>
+            <ul id="forbidden-commands-list"></ul>
+            <div class="add-control">
+              <input id="new-command-input" type="text" placeholder="dangerous-command" />
+              <button id="add-command-btn" class="btn-sm">添加</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">离开模式</h3>
+            <p class="card-hint">在自动化继续运行时，用 PIN 保护层限制本机操作；保护层不会出现在屏幕采集中。此模式不同于系统锁屏。</p>
+
+            <div class="away-mode-row">
+              <label for="away-enabled-toggle">启用离开模式</label>
+              <button id="away-enabled-toggle" class="toggle-btn" data-on="false">关闭</button>
+            </div>
+
+            <div id="away-pin-section">
+              <h4 class="card-subtitle">屏幕 PIN（4–12 位数字）</h4>
+              <div class="away-pin-control">
+                <input id="away-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="输入 PIN"
+                  maxlength="12" autocomplete="off" />
+                <input id="away-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]*"
+                  placeholder="再次输入 PIN" maxlength="12" autocomplete="off" />
+                <button id="set-away-pin-btn" class="btn-sm btn-accent">设置 PIN</button>
+              </div>
+              <p id="away-pin-status" class="away-status"></p>
+            </div>
+
+            <div id="away-emergency-section">
+              <h4 class="card-subtitle">应急 PIN（6–12 位数字）</h4>
+              <p class="card-hint">单独设置应急 PIN，用于忘记屏幕 PIN 时恢复访问。</p>
+              <div class="away-pin-control">
+                <input id="emergency-pin-input" type="password" inputmode="numeric" pattern="[0-9]*"
+                  placeholder="输入应急 PIN" maxlength="12" autocomplete="off" />
+                <input id="emergency-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]*"
+                  placeholder="确认" maxlength="12" autocomplete="off" />
+                <button id="set-emergency-pin-btn" class="btn-sm btn-accent">设置</button>
+              </div>
+              <p id="emergency-pin-status" class="away-status"></p>
+            </div>
+
+            <div class="away-mode-row">
+              <label for="away-idle-toggle">空闲时自动启用</label>
+              <button id="away-idle-toggle" class="toggle-btn" data-on="false">关闭</button>
+            </div>
+
+            <div id="away-idle-minutes-row" class="away-mode-row" style="display:none">
+              <label for="away-idle-minutes">空闲时间（分钟）</label>
+              <div class="stepper">
+                <button id="idle-minutes-dec" class="stepper-btn">&minus;</button>
+                <input id="away-idle-minutes" class="stepper-input" type="text" inputmode="numeric" value="5" />
+                <button id="idle-minutes-inc" class="stepper-btn">+</button>
+              </div>
+              <button id="save-idle-minutes-btn" class="btn-sm">保存</button>
+            </div>
+
+            <div class="away-mode-row" style="margin-top:12px">
+              <button id="engage-away-btn" class="btn-sm btn-accent" disabled>立即启用</button>
+            </div>
+          </div>
+
+          <div id="settings-controls">
+            <button id="restore-defaults-btn">恢复默认设置</button>
+            <button id="save-settings-btn" class="btn-accent">保存</button>
+          </div>
+          <p id="settings-status"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- First-launch setup overlay (hidden by default, shown by JS when deps need installing) -->
+  <div id="setup-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:32px;">
+    <div style="font-size:20px;font-weight:600;color:#fff;">正在准备 jerry助手</div>
+    <div id="setup-status" style="color:#ccc;font-size:15px;text-align:center;max-width:480px;">正在检查安装状态…</div>
+    <div style="width:320px;height:4px;background:#222;border-radius:2px;overflow:hidden;margin-top:4px;">
+      <div id="setup-progress-bar" style="width:0%;height:100%;background:#4a6cf7;border-radius:2px;transition:width 0.3s ease;"></div>
+    </div>
+    <div id="setup-detail" style="color:#666;font-size:12px;font-family:monospace;max-width:480px;text-align:center;min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+    <div class="spinner" style="width:24px;height:24px;border:3px solid #333;border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;margin-top:4px;"></div>
+    <div id="setup-hint" style="color:#555;font-size:12px;margin-top:8px;text-align:center;max-width:400px;"></div>
+  </div>
+
+  <!-- Update toast -->
+  <div id="update-toast" style="display:none;position:fixed;bottom:20px;right:20px;background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:12px 16px;z-index:9998;align-items:center;gap:12px;color:#fff;font-size:13px;">
+    <span>发现新版本：v<span id="update-version"></span></span>
+    <button id="update-restart" style="background:#4a6cf7;color:#fff;border:none;border-radius:4px;padding:4px 12px;cursor:pointer;font-size:12px;">重启并更新</button>
+    <button id="update-dismiss" style="background:transparent;color:#888;border:none;cursor:pointer;font-size:16px;">&times;</button>
+  </div>
+
+  <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+<dialog id="demonstration-editor" class="schedule-dialog" aria-labelledby="demo-heading">
+  <header class="demo-head"><div><h2 id="demo-heading">教电脑一遍</h2><p>演示电脑操作，编辑步骤后，就能从手机让云电脑再做一遍。</p></div><button type="button" data-close aria-label="关闭">×</button></header>
+  <nav class="demo-switch" aria-label="录制与工作流"><button type="button" data-view="record" aria-pressed="true">录制新流程</button><button type="button" data-view="library" aria-pressed="false">我的工作流</button></nav>
+  <div class="demo-body"><form novalidate>
+    <label>在哪里演示<select name="device"><option value="native">Mac 桌面软件</option><option value="mac">Mac 网页浏览器</option><option value="cloud">云电脑 Chrome</option></select></label>
+    <label data-web>要操作哪个网页？<input name="url" type="text" inputmode="url" autocomplete="off" placeholder="粘贴浏览器地址栏里的网址" aria-describedby="demo-url-help"></label>
+    <p id="demo-url-help"></p><button type="button" data-example>填入待办练习网页</button>
+    <label>给流程起个名字<input name="name" maxlength="80" placeholder="例如：填写每日待办"></label>
+    <button type="submit" class="demo-primary">开始录制</button>
+    <p class="demo-foot">结束录制后，操作步骤和网页截图会保存到你的云电脑。</p>
+  </form><div data-active aria-live="polite"></div><p role="alert" data-status></p><section data-list hidden></section></div>
+</dialog></body>
+
+</html>

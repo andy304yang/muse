@@ -1,0 +1,9 @@
+import {pendingItems,planFromChat,parsePhoneTime,validatedPhoneDate,isPhoneRequest} from './phonePlanner';
+const report={id:'r1',title:'每日工作对账',created_at:1793088000,body:'## 待办 · 按优先级\n\n1. **核对接口**\n依据：需求\n下一步：核对\n2. **交付看板**\n\n## 待确认\n1. **等待验收**\n## 今天新增完成\n1. **已部署**'};
+test('imports only pending items and preserves source evidence',()=>{const items=pendingItems(report);expect(items.map(i=>i.title)).toEqual(['核对接口','交付看板']);expect(items[0].notes).toContain('下一步：核对');expect(items[1].notes).not.toContain('等待验收');});
+test('takes latest report; does not treat ordinary computer request as phone action',()=>{expect(isPhoneRequest('打开电脑上的日历网页')).toBe(false);expect(planFromChat('把日报没完成的加入提醒事项，明天上午9点提醒我',[{...report,id:'older',created_at:1},report],new Date(2026,9,28,12)).items[0].key).toContain('r1:');});
+test('parses Chinese time and rollover without guessing ambiguous times',()=>{expect(parsePhoneTime('明天下午三点半',new Date(2026,11,31))).toEqual({date:'2027-01-01',time:'15:30'});expect(parsePhoneTime('明天9点',new Date(2026,9,28))).toEqual({date:'2026-10-29',time:''});expect(parsePhoneTime('2026年10月30日 09:05')).toEqual({date:'2026-10-30',time:'09:05'});});
+test('rejects missing, past and overflowing dates',()=>{const now=new Date(2026,9,28);expect(()=>validatedPhoneDate('2026-02-30','09:00',now)).toThrow();expect(()=>validatedPhoneDate('2026-10-27','09:00',now)).toThrow();expect(()=>validatedPhoneDate('','',now)).toThrow();expect(validatedPhoneDate('2026-10-29','09:00',now).getHours()).toBe(9);});
+test('missing report or no pending tasks never imports completed section',()=>{expect(()=>planFromChat('日报加到提醒事项',[])).toThrow('没有同步');expect(()=>planFromChat('日报加到提醒事项',[{...report,body:'## 今天新增完成\n1. 完成'}])).toThrow('没有可识别');});
+
+test('normalizes iOS Chinese punctuation and compact time input',()=>{expect(validatedPhoneDate('2099-10-29','09： 00').getHours()).toBe(9);expect(validatedPhoneDate('2099-10-29','0900').getMinutes()).toBe(0);});

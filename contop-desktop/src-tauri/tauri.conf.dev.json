@@ -1,0 +1,17 @@
+{
+  "productName": "jerry助手 开发版",
+  "identifier": "com.sprix.privatecomputer.dev",
+  "app": {
+    "windows": [
+      {
+        "title": "jerry助手 开发版",
+        "width": 1600,
+        "height": 1000,
+        "minWidth": 1000,
+        "minHeight": 680,
+        "maximized": true,
+        "center": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Jerry Hangzhou Windows desktop transport
+Requires=jerry-cloud-desktop.service
+After=network-online.target jerry-cloud-desktop.service
+PartOf=jerry-cloud-desktop.service
+[Service]
+User=jerry-cloud
+Group=jerry-cloud
+Environment=HOME=/home/jerry-cloud
+Environment=DISPLAY=:2
+Environment=XAUTHORITY=/home/jerry-cloud/.Xauthority
+ExecStart=/usr/bin/python3 /opt/jerry-cloud/rdp-session.py
+Restart=always
+RestartSec=5
+UMask=0077
+[Install]
+WantedBy=multi-user.target

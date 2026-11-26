@@ -1,0 +1,21 @@
+[Unit]
+Description=Dodo dedicated cloud task worker
+After=network-online.target jerry-cloud-desktop.service
+Requires=jerry-cloud-desktop.service
+[Service]
+User=jerry-cloud
+Group=jerry-cloud
+WorkingDirectory=/opt/jerry-cloud
+EnvironmentFile=/home/jerry-cloud/.contop/cloud.env
+Environment=LITELLM_LOCAL_MODEL_COST_MAP=True
+ExecStartPre=/usr/bin/vncconfig -set AcceptKeyEvents=0
+ExecStartPre=/usr/bin/vncconfig -set AcceptPointerEvents=0
+ExecStartPre=/usr/bin/vncconfig -set AcceptCutText=0
+ExecStart=/opt/jerry-cloud/.venv/bin/python -m uvicorn cloud_worker:app --host 127.0.0.1 --port 8875 --no-proxy-headers
+ExecStopPost=-/usr/bin/vncconfig -set AcceptKeyEvents=0
+ExecStopPost=-/usr/bin/vncconfig -set AcceptPointerEvents=0
+ExecStopPost=-/usr/bin/vncconfig -set AcceptCutText=0
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

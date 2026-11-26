@@ -1,0 +1,30 @@
+// RN 0.83 pins Foojay 0.5 and requests JDK 17 for its build plugins.
+// With Gradle 9, its old resolver references the removed IBM_SEMERU field.
+// Reproducibly select the upstream fixed plugin without editing node_modules.
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.resolutionStrategy.eachPlugin {
+        if (requested.id.id in [
+            'org.gradle.toolchains.foojay-resolver-convention',
+            'org.gradle.toolchains.foojay-resolver'
+        ]) {
+            useVersion('1.0.0')
+        }
+    }
+}
+
+// Only JDK 21 is installed here. Do not download another JDK implicitly.
+// Compile ONLY the included RN build plugins using the installed JDK 21;
+// their explicit Java/Kotlin bytecode target remains 11. No dependency edits,
+// global configuration, or additional JDK download is needed.
+gradle.beforeProject { project ->
+    def pluginRoot = new File(initscript.sourceFile.parentFile.parentFile,
+        'node_modules/@react-native/gradle-plugin').canonicalFile
+    if (project.rootDir.canonicalFile == pluginRoot) {
+        project.afterEvaluate {
+            def kotlin = project.extensions.findByName('kotlin')
+            if (kotlin != null) {
+                kotlin.jvmToolchain(21)
+            }
+        }
+    }
+}
